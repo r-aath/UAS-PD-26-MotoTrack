@@ -1,0 +1,14 @@
+# IDE and Python cache
+.vscode/
+__pycache__/
+
+# Output files
+data/
+exports/
+tickets/
+
+# Test builds
+test_*.py
+
+# TODO files
+*.todo
