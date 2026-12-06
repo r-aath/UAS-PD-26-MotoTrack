@@ -26,6 +26,7 @@ class Storage:
             json.dump(data, f, indent=2)
 
     def load(self, m):
+        os.makedirs(os.path.dirname(self.data_path), exist_ok=True)
         if not os.path.exists(self.data_path):
             return
         try:
@@ -46,10 +47,12 @@ class Storage:
                         c.current = cust
 
     def log(self, action, number, detail=""):
+        os.makedirs(os.path.dirname(self.log_path), exist_ok=True)
         with open(self.log_path, "a", encoding="utf-8") as f:
             f.write(f"{now_str()} | {action} | {number} | {detail}\n")
 
     def read_log(self, n=10):
+        os.makedirs(os.path.dirname(self.log_path), exist_ok=True)
         if not os.path.exists(self.log_path):
             return []
         with open(self.log_path, encoding="utf-8") as f:
