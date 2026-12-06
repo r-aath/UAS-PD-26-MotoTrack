@@ -1,177 +1,311 @@
 # PRD: MotoTrack, Sistem Manajemen Antrean Bengkel
 
-Proyek UAS Pemrograman Dasar 2026. Python + tkinter. Penyimpanan JSON, CSV, dan LOG.
+**Versi dokumen:** 2.0
+**Status aplikasi:** Implementasi inti selesai dan dapat dijalankan
+**Proyek:** UAS Pemrograman Dasar 2026
+**Teknologi:** Python 3.10+, tkinter, JSON, CSV, dan file teks
 
-## 1. Ringkasan
+## 1. Ringkasan Produk
 
-**MotoTrack** adalah sistem manajemen antrean untuk bengkel (motor/mobil). Sistem dapat melacak durasi layanan servis hingga tracking status kendaraan, bukan cuma nomor antrean. Terdapat dua layar: **Admin** (admin bengkel mengelola tiket dan status) dan **Publik** (layar ruang tunggu, menampilkan nomor antrian yang sedang dikerjakan).
+MotoTrack adalah aplikasi desktop manajemen antrean untuk Bengkel Ko Ricky. Aplikasi membantu admin mencatat kendaraan, memilih satu atau beberapa layanan, membuat nomor antrean otomatis, membagi pelanggan ke dua service bay, memperbarui status servis, membuat struk tiket, dan menampilkan antrean secara real-time pada layar publik.
+
+Pelanggan tidak perlu menunggu identifikasi manual di loket; pelanggan dapat melihat nomor yang sedang dikerjakan pada layar publik dan menerima pembaruan status melalui tautan WhatsApp. Admin mengirim pesan secara manual melalui akun WhatsApp yang terbuka di perangkat.
 
 ## 2. Masalah dan Tujuan
 
-**Masalah:** Pelanggan bengkel tidak tahu urutan antrean, progres kendaraannya, dan estimasi kapan servis selesai. Admin biasanya mencatat manual dan harus mengabari pelanggan satu per satu, namun tentu tidak efektif dan efisien.
+### Masalah
 
-**Tujuan:**
+- Pelanggan tidak memiliki informasi jelas mengenai urutan antrean dan perkiraan mulai dilayani.
+- Pencatatan manual pada buku atau catatan tidak terlindungi jika aplikasi ditutup atau terjadi gangguan.
+- Admin sulit menghitung beban kerja setiap service bay dan ETA antrean berikutnya.
+- Status kendaraan perlu dikomunikasikan kepada pelanggan satu per satu.
+- Riwayat layanan sulit direkap dalam format yang siap diproses.
 
-- Nomor antrean otomatis per jenis layanan.
-- Pelanggan bisa lihat siapa yang sedang dikerjakan dan siapa berikutnya.
-- Admin bisa mendaftarkan kendaraan, mengubah status servis, dan membatalkan tiket dengan efisien.
-- Estimasi selesai berdasarkan durasi normal layanan dan jumlah service bay aktif.
-- Pelanggan dikabari lewat WhatsApp setiap status berubah.
-- Riwayat status per tiket dan statistik tersimpan.
+### Tujuan
+
+- Menyediakan pendaftaran kendaraan dengan validasi input dan nomor antrean unik.
+- Mendukung beberapa jenis layanan dalam satu tiket.
+- Mengelola antrean FIFO pada service bay aktif.
+- Menampilkan countdown pekerjaan dan perkiraan waktu menunggu.
+- Menyimpan semua status, waktu kerja, konfigurasi bay, dan nomor urut secara permanen.
+- Menghasilkan tiket TXT, struk dengan biaya, log aktivitas, dan rekap CSV.
+- Memberi tautan WhatsApp yang sudah berisi pesan sesuai status pelanggan.
 
 ## 3. Pengguna
 
-- **Admin bengkel:** mendaftarkan kendaraan dan mengisi data tiket, mengubah status servis, mengirim kabar via WhatsApp, mengonfirmasi kendaraan sesuai nomor antrean saat pengambilan, melihat statistik.
-- **Pelanggan:** melihat layar publik di ruang tunggu dan menerima pesan WhatsApp dari admin.
+### Admin bengkel
 
-## 4. Fitur
+- Mendaftarkan kendaraan dan memilih layanan.
+- Melihat tabel pelanggan yang terdaftar, sedang dikerjakan, atau selesai.
+- Memanggil pelanggan ke bay yang tersedia.
+- Menandai layanan selesai atau dibatalkan.
+- Menandai kendaraan yang sudah diambil.
+- Mengaktifkan atau menonaktifkan service bay.
+- Membuka pesan WhatsApp untuk pelanggan.
+- Mengekspor rekap CSV dan menghapus seluruh data aplikasi.
 
-**Fitur Utama:**
+### Pelanggan
 
-- Pendaftaran kendaraan lewat form pop-up
-- Multi jenis layanan bengkel, masing-masing punya prefix nomor dan durasi estimasi (misal SR001: servis rutin, GO001: ganti oli).
-- Multi _service bay_, bisa diaktifkan atau dinonaktifkan.
-- Antrean diambil FIFO, status tiket berjalan: Terdaftar → Dikerjakan → Selesai → Diambil (opsional Batal).
-- ETA = sisa waktu service bay yang paling cepat kosong + durasi tiket sendiri
-- Layar publik auto-refresh tiap 1 detik.
-- Penyimpanan permanen (data tidak hilang saat app ditutup).
-- Riwayat layanan dan jumlah pelanggan.
+- Mengambil nomor antrean pada tiket.
+- Melihat kendaraan yang sedang dilayani dan lima antrean berikutnya.
+- Melihat ETA atau status Segera pada layar publik.
+- Menjalankan WhatsApp melalui tautan yang dibuka admin.
 
-* Tiket servis dengan data: nomor antrean, plat nomor, jenis kendaraan, nama customer, no HP (WA), jenis layanan, service bay, estimasi selesai, status, timestamp.
-* Export tiket ke file TXT, satu file per tiket. Format ada di bagian 6.
-* Export rekap layanan harian ke CSV.
-* Tombol **Update via WA** di layar admin: membuka `wa.me/<no HP>?text=<pesan>` (no HP dinormalisasi 08xx → 628xx), dipakai tiap perubahan status (Terdaftar, Dikerjakan, Selesai, Diambil, Dibatalkan). Admin melakukan send manual dari akun WhatsApp yang login di device admin.
-* Log aktivitas ke file LOG.
+## 4. Konfigurasi dan Fitur Saat Ini
 
-**Nice to Have:**
+### 4.1 Layanan bawaan
 
-- Background image dan logo di layar publik (Canvas).
-- Export tiket ke bentuk gambar, dalam PNG/PDF
-- Pengiriman WA otomatis (WhatsApp Business Cloud API).
+| Layanan | Prefix | Durasi | Harga |
+|---|---|---:|---:|
+| Ganti Oli | GO | 20 menit | Rp70.000 |
+| Servis Rutin | SR | 30 menit | Rp50.000 |
+| Penggantian Ban | PB | 30 menit | Rp90.000 |
+| Tune Up | TU | 45 menit | Rp110.000 |
+| Servis Berat | SB | 120 menit | Rp230.000 |
 
-**Future Work:**
+Urutan nomor dihitung secara terpisah untuk setiap prefix. Misalnya, beberapa tiket Ganti Oli memakai GO001, GO002, dan seterusnya. Pelanggan dapat memilih lebih dari satu layanan; durasi dan biaya tiket merupakan jumlah seluruh layanan yang dipilih.
 
-- Live status online via QR.
-- Export tiket PNG atau PDF, dan QR pada tiket.
+### 4.2 Service bay
 
+- Aplikasi menyediakan dua bay bawaan: Bay 1 dan Bay 2.
+- Setiap bay dapat diaktifkan atau dinonaktifkan.
+- Bay aktif dapat memanggil satu pelanggan pada satu waktu.
+- Tiket yang terdaftar dipanggil FIFO berdasarkan `created_at`.
+- Bay yang sedang sibuk tidak dapat dipanggil kembali sebelum layanan ditandai selesai.
+- Jumlah bay aktif memengaruhi pembagian ETA antrean berikutnya.
+- Saat bay dinonaktifkan, layar publik menampilkan `TUTUP`.
 
-## 5. Pemetaan ke Pedoman UAS
+### 4.3 Status tiket
 
-- **GUI:** tkinter, window admin (`Tk`) dan layar publik (`Toplevel`).
-- **Pengolahan file:** aktivitas di LOG (append), export CSV, dan data utama di JSON. Detail di bagian 6.
-- **Class:** `Service`, `Customer`, `Bay`, `QueueManager`, `Storage`, `AdminWindow`, `PublicDisplay`, `RegistrationForm`.
-- **Kondisi dan perulangan:** validasi status, loop panel service bay, loop antrean, dan hitung ETA.
+Alur normal:
 
-## 6. Arsitektur Penyimpanan
-
-Penyimpanan dengan file: JSON untuk data utama, CSV untuk export, LOG untuk log aktivitas. Semua logika baca-tulis file ada di class `Storage`.
-
-Tiket servis disimpan di `state.json` bersama no HP dan riwayat status per tiket.
-
-**Format tiket:**
-
-```
-================================
-        BENGKEL KO RICKY
-================================
-NO ANTREAN : SR001
-TANGGAL    : 30 Nov 2026 10:15
---------------------------------
-CUSTOMER   : David
-NO HP      : 0812-3456-7890
-KENDARAAN  : Motor
-PLAT       : L 1234 XY
-LAYANAN    : Servis Rutin
---------------------------------
-     Simpan nota ini untuk
-     pengambilan kendaraan.
-================================
-      powered by MotoTrack      
-================================
+```text
+Terdaftar -> Dikerjakan -> Selesai -> Diambil
+                    |
+                    +-> Dibatalkan
 ```
 
-Tiket dibuat oleh `Storage` (satu file per tiket di folder `tickets/`). Isi yang sama dipakai sebagai teks pesan WhatsApp lewat `wa.me`.
+- **Terdaftar:** tiket baru berhasil dibuat dan masih menunggu.
+- **Dikerjakan:** pelanggan dipanggil ke salah satu bay.
+- **Selesai:** pekerjaan pada bay selesai dan bay menjadi tersedia.
+- **Diambil:** pelanggan telah mengambil kendaraan.
+- **Dibatalkan:** tiket dibatalkan. Hanya tiket berstatus Terdaftar yang dapat dibatalkan.
 
-**Struktur folder:**
+Tabel admin menyembunyikan tiket berstatus Diambil atau Dibatalkan, tetapi data tiket tetap disimpan untuk rekap, log, dan pemulihan saat aplikasi dibuka kembali.
 
-```
+### 4.4 Pendaftaran dan validasi
+
+Form pendaftaran mewajibkan:
+
+- Nama pelanggan
+- Plat nomor
+- No HP WhatsApp
+- Minimal satu layanan
+
+Pilihan kendaraan tersedia dalam mode hanya-baca: Motor atau Mobil. Plat nomor disimpan dalam huruf kapital.
+
+Nomor HP dinormalisasi ke format Indonesia untuk WhatsApp:
+
+- `0812-3456-7890` menjadi `6281234567890`
+- `81234567890` menjadi `6281234567890`
+- `6281234567890` tetap `6281234567890`
+
+Format yang tidak menghasilkan pola `628` diikuti 8 sampai 11 digit ditolak.
+
+### 4.5 Estimasi waktu
+
+- ETA tiket yang sedang dikerjakan dihitung dari durasi gabungan layanan dikurangi waktu yang telah berjalan.
+- ETA tiket menunggu dihitung dari beban bay aktif, waktu bay diperkirakan kosong, dan durasi gabungan layanan.
+- Tiket yang sudah menunggu pada atau melewati waktu mulai dipanggil menampilkan `Segera`.
+- Jika tidak ada bay aktif, antrean menunggu tidak diberikan ETA.
+- Admin memperbarui tabel tiap 60 detik, sedangkan layar publik memperbarui perhitungan antrean tiap 2 detik dan meng-update countdown tiap 1 detik.
+
+## 5. Fitur yang Diimplementasikan
+
+1. Form pendaftaran kendaraan melalui dialog tkinter.
+2. Pemilihan banyak layanan dalam satu tiket.
+3. Nomor antrean unik per prefix layanan.
+4. Antrean FIFO lintas dua bay.
+5. Perubahan status Terdaftar, Dikerjakan, Selesai, Diambil, dan Dibatalkan.
+6. Pengaktifan dan penonaktifan bay.
+7. Hitung ETA dan countdown dinamis.
+8. Dua tampilan GUI: jendela admin dan layar publik.
+9. Pemulihan status pelanggan dan bay setelah aplikasi ditutup.
+10. Penyimpanan atomik `state.json` melalui file sementara dan `os.replace`.
+11. Log aktivitas dengan timestamp.
+12. Tiket TXT per nomor antrean di folder berdasarkan tanggal.
+13. Pratinjau tiket pada dialog; tombol Print saat ini menampilkan konfirmasi lokasi file, bukan memanggil printer perangkat.
+14. Struk selesai dengan biaya gabungan layanan.
+15. Konfirmasi WhatsApp setelah layanan selesai.
+16. Tautan WhatsApp dengan pesan sesuai status pelanggan.
+17. Ekspor rekap CSV harian.
+18. Tombol Clear Data untuk menghapus state dan log.
+
+## 6. Alur Penggunaan
+
+### A. Pendaftaran pelanggan
+
+1. Admin memilih **Daftarkan Kendaraan**.
+2. Admin mengisi nama, HP, kendaraan, plat, dan satu atau beberapa layanan.
+3. Sistem memvalidasi input dan menghitung total durasi serta harga.
+4. Sistem membuat nomor antrean dari prefix layanan pertama.
+5. Sistem menyimpan tiket, mencetak/menulis tiket ke folder tanggal, dan menampilkan pratinjau.
+6. Tiket muncul pada tabel admin dan layar publik.
+
+### B. Pemanggilan dan penyelesaian
+
+1. Admin memilih bay aktif yang kosong.
+2. Admin menekan **Panggil**.
+3. Sistem mengambil tiket Terdaftar paling awal secara FIFO.
+4. Status berubah menjadi Dikerjakan, timestamp panggil dicatat, dan nomor tampil pada layar publik.
+5. Admin dapat memilih **Update WA** untuk membuka pesan WhatsApp kepada pelanggan.
+6. Setelah pekerjaan selesai, admin menekan **Selesai** pada bay.
+7. Status berubah menjadi Selesai, timestamp selesai dicatat, dan bay menjadi kosong.
+8. Aplikasi membuka dialog struk serta menawarkan untuk menghubungi pelanggan.
+
+### C. Pengambilan kendaraan
+
+1. Admin memilih tiket Selesai pada tabel.
+2. Admin menekan **Ambil**.
+3. Status berubah menjadi Diambil dan tiket disembunyikan dari tabel aktif.
+4. Admin dapat mengonfirmasi WhatsApp setelah pengambilan.
+
+### D. Pembatalan
+
+1. Admin memilih tiket berstatus Terdaftar.
+2. Admin menekan **Batalkan**.
+3. Status berubah menjadi Dibatalkan.
+4. Admin dapat mengirim pesan pembatalan melalui WhatsApp.
+
+### E. Pengaktifan bay
+
+1. Admin mengubah checkbox **Aktif** pada bay.
+2. Sistem menyimpan status bay ke `state.json`.
+3. Perhitungan ETA diperbarui.
+4. Bay dinonaktifkan ditampilkan sebagai `TUTUP` pada layar publik.
+
+### F. Penutupan dan pembukaan aplikasi
+
+1. Saat aplikasi dibuka, `Storage.load()` memuat urutan nomor, pelanggan, dan status bay.
+2. Tiket Dikerjakan dipulihkan ke bay sesuai `counter_id`.
+3. Setiap perubahan aksi utama disimpan ke `state.json`.
+4. Log START ditambahkan setiap kali aplikasi dijalankan.
+
+## 7. Arsitektur
+
+### Modul
+
+- `main.py`: titik masuk, form pendaftaran, dialog struk, jendela admin, dan layar publik.
+- `manager.py`: logika antrean, pemanggilan bay, status, durasi gabungan, dan perhitungan ETA.
+- `models.py`: model `Service`, `Customer`, dan `Bay`, template pesan WhatsApp, serta konversi model pelanggan.
+- `storage.py`: penyimpanan JSON, log, tiket TXT, dan rekap CSV.
+- `tests/test_app.py`: pengujian model, validasi nomor HP, antrean, ETA, penyimpanan, ekspor, dan alur integrasi.
+
+### Struktur penyimpanan
+
+```text
 mototrack/
-├── main.py         # GUI Utama
-├── manager.py      # QueueManager: antrian, status, ETA
-├── models.py       # Service, Customer, Bays
-├── storage.py      # Storage: baca/tulis file
+├── main.py
+├── manager.py
+├── models.py
+├── storage.py
 ├── data/
-│   ├── state.json     # data utama
-│   └── activity.log   # log aktivitas
-├── exports/           # riwayat layanan harian (.csv)
-├── tickets/           # tiket per nomor antrian (.txt)
-└── assets/            # elemen statik UI aplikasi
+│   ├── state.json
+│   └── activity.log
+├── exports/
+│   └── recap_YYYY-MM-DD.csv
+├── tickets/
+│   └── YYYY-MM-DD/
+│       └── NOMOR.txt
+├── assets/
+├── docs/
+│   └── PRD.md
+└── tests/
+    └── test_app.py
 ```
-- `main.py`: titik masuk program. Berisi `AdminWindow`, `PublicDisplay`, dan `RegistrationForm`. Memuat modul `QueueManager` dan `Storage`.
-- `manager.py`: class `QueueManager`, logika utama aplikasi. Mengurus ambil nomor, panggil, selesai, batal, dan hitung ETA. Tidak menyentuh GUI maupun file.
-- `models.py`: class data `Service`, `Customer`, dan `Bay`, termasuk konversi ke dan dari dict untuk JSON. Hanya menyimpan data, tanpa logika antrean.
-- `storage.py`: class `Storage`, satu-satunya yang membaca dan menulis file. Menyimpan dan memuat `state.json`, menambah baris ke `activity.log`, export CSV, dan menulis tiket.
-- `data/state.json`: services, bays, nomor antrean terakhir, dan semua customer.
-- `data/activity.log`: log aktivitas.
-- `exports/rekap_YYYY-MM-DD.csv`: rekap harian layanan yang sudah selesai.
-- `tickets/SR001.txt`: tiket servis dalam format TXT, satu file per tiket.
-- `assets/`: background dan logo.
 
-**Aliran data:**
+### Contoh struktur `state.json`
 
-- Tiap aksi admin: state di memori berubah, `Storage.save()` menulis `state.json` (ke file sementara dulu, lalu `os.replace`, supaya file tidak rusak kalau program crash), dan `Storage.log()` menambah satu baris ke `activity.log`.
-- Buka app: `Storage.load()` membaca `state.json`, lalu memulihkan antrean dan service bay yang sedang melayani.
-- Export: tombol di admin, loop semua customer berstatus `done`, tulis dengan `csv.writer`.
+```json
+{
+  "seq": {"GO": 4, "TU": 1, "SB": 1},
+  "customers": [],
+  "bays": [
+    {"id": 1, "name": "Bay 1", "active": true},
+    {"id": 2, "name": "Bay 2", "active": true}
+  ]
+}
+```
 
-## 7. User Flow
+Setiap pelanggan menyimpan nomor, daftar layanan, nama, HP, kendaraan, plat, status, waktu daftar, waktu panggil, waktu selesai, dan bay terkait.
 
-**Flow A: Pelanggan datang (Admin)**
+### Format rekap CSV
 
-1. Pelanggan datang ke bengkel dengan kendaraannya.
-2. Admin mengisi form pendaftaran: plat nomor, jenis kendaraan, nama, no HP, dan layanan.
-3. Sistem membuat nomor antrean, status `Terdaftar`, dan menghitung estimasi selesai.
-4. Antrean muncul di tabel admin dan di daftar "Berikutnya" layar publik.
-5. Admin klik **Kirim via WA**, lalu menekan send manual. Tiket diexport ke file TXT.
+Kolom saat ini:
 
-**Flow B: Memanggil dan melayani (Admin)**
+```text
+Kode, Nama, HP, Kendaraan, Plat, Layanan, Total Menit,
+Status, Waktu Daftar, Waktu Panggil, Waktu Selesai
+```
 
-1. Service bay kosong, admin klik **Panggil**.
-2. Sistem mengambil tiket `Terdaftar` paling awal, status menjadi `Dikerjakan`, waktunya dicatat di riwayat status.
-3. Nomor tampil pada layar publik. Admin update status ke pelanggan via WA.
-4. Servis selesai, admin klik **Selesai**, status menjadi `Selesai`, lalu update WA "siap diambil".
-5. Pelanggan mengambil kendaraan. Admin mencari tiket lewat no antrean atau plat, lalu status menjadi `Diambil`.
-6. Ulangi dari langkah 1.
+File memakai nama `recap_YYYY-MM-DD.csv`, encoding UTF-8 with BOM, dan ditulis ulang setiap kali tombol rekap ditekan pada hari yang sama.
 
-**Flow C: Pelanggan batal (Admin)**
+### Format log
 
-1. Admin pilih baris di tabel antrean, klik **Batalkan**.
-2. Status menjadi `Batal`, antrean di belakangnya naik, ETA dihitung ulang.
+Setiap baris berisi:
 
-**Flow D: Service bay tutup atau buka (Admin)**
+```text
+YYYY-MM-DD HH:MM:SS | ACTION | NOMOR | DETAIL
+```
 
-1. Admin mencentang atau menghapus centang **Aktif**.
-2. ETA dihitung ulang dengan jumlah service bay aktif yang baru. Layar publik menampilkan "TUTUP" untuk service bay nonaktif.
+Tindakan saat ini meliputi `START`, `ADD`, `CALL`, `DONE`, `CANCEL`, `PICKUP`, `WA`, dan `TOGGLE`.
 
-**Flow E: Pelanggan melihat layar (Publik)**
+### Contoh tiket
 
-1. Layar menampilkan nomor yang sedang dilayani dan antrean berikutnya.
-2. Layar refresh otomatis tiap 1 detik.
+Tiket berisi nama bengkel, nomor antrean, tanggal, pelanggan, nomor HP yang diformat, kendaraan, plat, daftar layanan, total biaya, dan pesan pengambilan.
 
-**Flow F: Buka dan tutup aplikasi**
+## 8. Batasan Implementasi Saat Ini
 
-1. Buka app: baca data dari state.json, pulihkan antrean dan service bay.
-2. Setiap aksi langsung disimpan, jadi tutup app kapan saja tidak menghilangkan data.
+- WhatsApp tidak dikirim otomatis; aplikasi membuka URL `https://wa.me/...` dan admin menekan Kirim pada WhatsApp.
+- Warna dan tata letak mengikuti implementasi tkinter yang ada; folder `assets/` belum menjadi komponen wajib tampilan.
 
-## 8. Pembagian Tugas
+## 9. Pengujian
 
-1. **Backend Aplikasi:** <br>Membuat `main.py`, `models.py`, `manager.py`, `storage.py`, hingga arsitektur penyimpanan `JSON`, `CSV`, `LOG`. 
-2. **Laporan Akhir Proyek:** <br>Menyusun laporan (pendahuluan, penjelasan aplikasi, penggunaan aplikasi, pengujian, kesimpulan, referensi) dan bagian implementasi (penjelasan program dan listing code).
-3. **Frontend Aplikasi:** <br>Mendesain tampilan (UI) dan alur penggunaan (UX) aplikasi, mencakup tata letak, color pallete, user flow, dan konsistensi keseluruhan UI.
+Pengujian dijalankan dengan:
 
-## 9. Kriteria Selesai
+```bash
+python -m unittest discover -s tests -p "test*.py" -v
+```
 
-- Fungsional: semua fitur inti jalan tanpa error, status mengikuti alur, nomor antrean unik, ETA sesuai kasus uji.
-- Data: data bertahan setelah aplikasi ditutup, log, export CSV, dan tiket TXT terbentuk.
-- Ketahanan: input salah atau antrean kosong ditangani dengan pesan, bukan crash.
-- Pengguna: admin tidak mencatat manual, pelanggan melihat posisi dan estimasi di layar publik, update status WA diterima.
-- Pengujian: checklist 10 skenario uji, target semua lulus.
+Hasil yang diverifikasi: 35 pengujian lulus.
+
+Bidang pengujian mencakup:
+
+- Field model dan serialisasi Customer
+- Konversi data lama `service` ke `services`
+- Pemformatan template dan URL WhatsApp
+- Validasi nomor HP
+- Nomor antrean per prefix
+- Validasi pendaftaran
+- Durasi gabungan layanan
+- FIFO dan kondisi bay sibuk/tidak aktif
+- Perubahan status selesai, diambil, dan batal
+- Format countdown dan ETA
+- Penjadwalan satu atau dua bay
+- Penyimpanan, pemulihan, dan pemulihan data legacy
+- Penanganan JSON rusak atau hilang
+- Log aktivitas
+- Ekspor tiket dan CSV
+- Alur integrasi register–call–finish–cancel–persist–export–log
+
+## 10. Kriteria Selesai
+
+- Pendaftaran berhasil untuk input valid dan ditolak untuk input wajib atau HP yang tidak valid.
+- Nomor antrean unik dan bertambah secara terpisah per jenis layanan.
+- Status tiket hanya mengikuti transisi yang diizinkan aplikasi.
+- Antrean dipanggil FIFO oleh bay aktif yang kosong.
+- ETA menghitung durasi gabungan dan beban bay aktif.
+- Data pelanggan dan bay tersimpan kembali setelah aplikasi dibuka ulang.
+- Tiket TXT, log, dan rekap CSV dapat dibuat pada lokasi yang ditentukan.
+- Layar publik memperbarui nomor, status bay, dan ETA.
+- Pengujian otomatis lulus dan tidak ada error pada skenario inti.
