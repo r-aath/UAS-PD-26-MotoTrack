@@ -359,7 +359,7 @@ class PublicDisplay(tk.Toplevel):
         self.manager = manager
         self.title("Layar Antrean")
         self.configure(bg="#111")
-        self.geometry("800x500+950+0")
+        self.geometry("800x500+50+50")
         self.bind("<F11>", lambda e: self.attributes("-fullscreen",
                                                       not self.attributes("-fullscreen")))
         tk.Label(self, text="SEDANG DILAYANI", font=("Arial", 28, "bold"),
