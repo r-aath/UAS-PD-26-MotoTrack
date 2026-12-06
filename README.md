@@ -10,12 +10,15 @@ Proyek Akhir UAS Pemrograman Dasar 2026.
 - Nomor antrean otomatis per jenis layanan
 - Status tiket: `Terdaftar → Dikerjakan → Selesai → Diambil` (opsional `Batal`)
 - Estimasi waktu selesai
+- Countdown layanan aktif dan ETA antrean sampai mulai dilayani (`Segera` jika terlewat)
 - Dua layar: **Admin** (kelola tiket) dan **Publik** (layar ruang tunggu, _auto-refresh_)
 - Log aktivitas
 - _Multi service bay_ yang dapat diaktifkan atau dinonaktifkan
 - Penyimpanan data permanen yang dapat diambil kembali
 - Rekap riwayat layanan
 - Tiket Servis
+- Pratinjau tiket setelah pendaftaran dengan pilihan cetak atau tidak
+- Struk bertarif saat servis selesai, disertai konfirmasi untuk menghubungi pelanggan via WhatsApp
 - Sistem update status kendaraan pelanggan melalui WhatsApp
 
 ## Struktur Proyek
