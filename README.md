@@ -21,6 +21,25 @@ Proyek Akhir UAS Pemrograman Dasar 2026.
 - Struk bertarif saat servis selesai, disertai konfirmasi untuk menghubungi pelanggan via WhatsApp
 - Sistem update status kendaraan pelanggan melalui WhatsApp
 
+## Cara Menjalankan
+
+**Kebutuhan:** Python 3.10 atau lebih baru. Tidak ada library tambahan.
+
+```bash
+git clone https://github.com/r-aath/UAS-PD-26-MotoTrack.git
+cd UAS-PD-26-MotoTrack
+python main.py
+```
+
+Di macOS/Linux, jika `python` tidak dikenali, pakai `python3 main.py`.
+
+**Catatan platform:**
+- **Windows:** tkinter sudah ikut terinstal bersama Python dari python.org (pastikan opsi *tcl/tk* tidak dicentang off saat instalasi).
+- **Linux:** jika muncul `No module named 'tkinter'`, jalankan `sudo apt install python3-tk`.
+- **macOS:** gunakan Python dari python.org atau Homebrew (`brew install python-tk`).
+
+Folder `data/`, `exports/`, dan `tickets/` dibuat otomatis saat program pertama kali dijalankan.
+
 ## Struktur Proyek
 
 ```
