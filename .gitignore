@@ -7,9 +7,6 @@ data/
 exports/
 tickets/
 
-# Test builds
-test_*.py
-
 # TODO files
 *.todo
 

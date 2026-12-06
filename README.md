@@ -40,6 +40,12 @@ Di macOS/Linux, jika `python` tidak dikenali, pakai `python3 main.py`.
 
 Folder `data/`, `exports/`, dan `tickets/` dibuat otomatis saat program pertama kali dijalankan.
 
+## Pengujian
+
+```bash
+python -m unittest discover -v
+```
+
 ## Struktur Proyek
 
 ```
