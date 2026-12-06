@@ -12,3 +12,7 @@ test_*.py
 
 # TODO files
 *.todo
+
+# Temporary files
+*.tmp
+*.bak

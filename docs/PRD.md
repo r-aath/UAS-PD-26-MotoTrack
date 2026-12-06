@@ -15,7 +15,7 @@ Proyek UAS Pemrograman Dasar 2026. Python + tkinter. Penyimpanan JSON, CSV, dan 
 - Nomor antrean otomatis per jenis layanan.
 - Pelanggan bisa lihat siapa yang sedang dikerjakan dan siapa berikutnya.
 - Admin bisa mendaftarkan kendaraan, mengubah status servis, dan membatalkan tiket dengan efisien.
-- Estimasi selesai berdasarkan durasi normal layanan dan jumlah loket aktif.
+- Estimasi selesai berdasarkan durasi normal layanan dan jumlah service bay aktif.
 - Pelanggan dikabari lewat WhatsApp setiap status berubah.
 - Riwayat status per tiket dan statistik tersimpan.
 
@@ -32,7 +32,7 @@ Proyek UAS Pemrograman Dasar 2026. Python + tkinter. Penyimpanan JSON, CSV, dan 
 - Multi jenis layanan bengkel, masing-masing punya prefix nomor dan durasi estimasi (misal SR001: servis rutin, GO001: ganti oli).
 - Multi _service bay_, bisa diaktifkan atau dinonaktifkan.
 - Antrean diambil FIFO, status tiket berjalan: Terdaftar → Dikerjakan → Selesai → Diambil (opsional Batal).
-- ETA = sisa waktu loket yang paling cepat kosong + durasi tiket sendiri
+- ETA = sisa waktu service bay yang paling cepat kosong + durasi tiket sendiri
 - Layar publik auto-refresh tiap 1 detik.
 - Penyimpanan permanen (data tidak hilang saat app ditutup).
 - Riwayat layanan dan jumlah pelanggan.
@@ -60,7 +60,7 @@ Proyek UAS Pemrograman Dasar 2026. Python + tkinter. Penyimpanan JSON, CSV, dan 
 - **GUI:** tkinter, window admin (`Tk`) dan layar publik (`Toplevel`).
 - **Pengolahan file:** aktivitas di LOG (append), export CSV, dan data utama di JSON. Detail di bagian 6.
 - **Class:** `Service`, `Customer`, `Bay`, `QueueManager`, `Storage`, `AdminWindow`, `PublicDisplay`, `RegistrationForm`.
-- **Kondisi dan perulangan:** validasi status, loop panel loket, loop antrean, dan hitung ETA.
+- **Kondisi dan perulangan:** validasi status, loop panel service bay, loop antrean, dan hitung ETA.
 
 ## 6. Arsitektur Penyimpanan
 
@@ -120,7 +120,7 @@ mototrack/
 **Aliran data:**
 
 - Tiap aksi admin: state di memori berubah, `Storage.save()` menulis `state.json` (ke file sementara dulu, lalu `os.replace`, supaya file tidak rusak kalau program crash), dan `Storage.log()` menambah satu baris ke `activity.log`.
-- Buka app: `Storage.load()` membaca `state.json`, lalu memulihkan antrean dan loket yang sedang melayani.
+- Buka app: `Storage.load()` membaca `state.json`, lalu memulihkan antrean dan service bay yang sedang melayani.
 - Export: tombol di admin, loop semua customer berstatus `done`, tulis dengan `csv.writer`.
 
 ## 7. User Flow

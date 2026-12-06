@@ -17,13 +17,16 @@ class Storage:
         self.tickets_dir = tickets
 
     def save(self, m):
+        os.makedirs(os.path.dirname(self.data_path), exist_ok=True)
         data = {
             "seq": m.seq,
             "customers": [c.to_dict() for c in m.customers],
             "bays": [{"id": c.id, "name": c.name, "active": c.active} for c in m.bays],
         }
-        with open(self.data_path, "w", encoding="utf-8") as f:
+        temp = f"{self.data_path}.tmp"
+        with open(temp, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2)
+        os.replace(temp, self.data_path)
 
     def load(self, m):
         os.makedirs(os.path.dirname(self.data_path), exist_ok=True)
@@ -60,7 +63,7 @@ class Storage:
 
     def ticket_content(self, customer, price):
         tanggal = datetime.strptime(customer.created_at, "%Y-%m-%d %H:%M:%S").strftime("%d %b %Y %H:%M")
-        no_hp = customer.hp.replace("62", "0")
+        no_hp = "0" + customer.hp[2:] if customer.hp.startswith("62") else customer.hp
         no_hp = "-".join([no_hp[i:i + 4] for i in range(0, len(no_hp), 4)])
         biaya = f"Rp {price:,}".replace(",", ".")
         service_lines = []

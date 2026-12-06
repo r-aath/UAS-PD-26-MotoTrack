@@ -52,7 +52,7 @@ class Service:
 
 class Customer:
     def __init__(self, number, services, nama="", hp="", kendaraan="", plat="", created_at=None, status=TERDAFTAR,
-                 counter_id=None, called_at=None, done_at=None, history=None):
+                 counter_id=None, called_at=None, done_at=None):
         self.number = number
         self.services = [services] if isinstance(services, str) else list(services)
         self.nama = nama
