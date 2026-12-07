@@ -6,7 +6,8 @@ import tempfile
 import unittest
 from urllib.parse import parse_qs, quote, urlsplit
 from unittest.mock import patch
-
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from main import normalize_contact
 from manager import QueueManager, fmt_countdown, fmt_eta, fmt_wait_eta
 from models import (
