@@ -1,25 +1,16 @@
 from tkinter import ttk, messagebox
+from ttkbootstrap.constants import *
 from storage import Storage
 from manager import QueueManager, fmt_eta, fmt_countdown, fmt_wait_eta
-from models import Service, Customer, TERDAFTAR, DIAMBIL, DIBATALKAN, wa_link
+from models import Service, TERDAFTAR, DIAMBIL, DIBATALKAN, wa_link, normalize_contact
 import tkinter as tk
+import ttkbootstrap as ttk
+import customtkinter as ctk
 import webbrowser
-import re
 import time
 from math import ceil
 from datetime import datetime
 from typing import Any
-
-def normalize_contact(raw):
-        """0812-3456-7890 -> 6281234567890. None kalau format salah."""
-        if raw is None:
-            return None
-        digits = re.sub(r"\D", "", raw)
-        if digits.startswith("0"):
-            digits = "62" + digits[1:]
-        elif digits.startswith("8"):
-            digits = "62" + digits
-        return digits if re.fullmatch(r"628\d{8,11}", digits) else None
 
 # ---------------------------------------------------------------- GUI FORM
 class RegistrationForm(tk.Toplevel):
@@ -108,7 +99,6 @@ class RegistrationForm(tk.Toplevel):
         self.result = d
         self.destroy()
 
-
 class ReceiptDialog(tk.Toplevel):
     def __init__(self, parent, ticket_text, ticket_path, question=None, on_confirm=None):
         super().__init__(parent)
@@ -159,52 +149,65 @@ class AdminWindow:
     def __init__(self, root, manager, storage):
         self.root, self.manager, self.storage = root, manager, storage
         root.title("Admin - Antrean")
-        root.geometry("980x650")
-        root.minsize(980,510)
+        width = root.winfo_screenwidth()
+        height = root.winfo_screenheight()
+        root.geometry(f"{width}x{height}+0+0")
+        root.state("zoomed")
+
+        root.grid_rowconfigure(0, weight=1)
+        root.grid_rowconfigure(1, weight=3)
+        root.grid_rowconfigure(2, weight=2)
+        root.grid_columnconfigure(0, weight=1)
 
         # atas: tambah pelanggan
         top = ttk.Frame(root, padding=8)
-        top.pack(fill="x")
-        ttk.Button(top, text="Daftarkan Kendaraan", command=self.add).pack(side="left")
-        ttk.Button(top, text="Simpan Rekap CSV", command=self.export_csv).pack(side="left", padx=4)
-        ttk.Button(top, text="Clear Data", command=self.clear_data).pack(side="right", padx=4)
+        top.grid(row=0, column=0, sticky="nsew")
+        fill_frame = ttk.Frame(top, padding=8)
+        fill_frame.pack(fill="x")
 
         # tengah: tabel antrean
         mid = ttk.Frame(root, padding=8)
-        mid.pack(fill="both", expand=True)
-        cols = ("kode", "kendaraan-plat", "layanan", "masuk", "status", "hp", "eta", "selesai")
-        self.tree = ttk.Treeview(mid, columns=cols, show="headings", height=10)
-        for col, text, w in (("kode", "Kode", 60), ("kendaraan-plat", "Kendaraan-Plat", 160),
-                             ("layanan", "Layanan", 210), ("masuk", "Masuk", 75), ("status", "Status", 80), 
-                             ("hp", "No HP", 120), ("eta", "ETA", 80), ("selesai", "Selesai", 75),):
+        mid.grid(row=1, column=0, sticky="nsew")
+        tree_frame = ttk.LabelFrame(mid, text="Antrean", padding=4)
+        tree_frame.pack(side="left", fill="both", padx=8)
+        action_buttons_frame = ttk.Frame(tree_frame, padding=8)
+        action_buttons_frame.pack(side="top", fill="x", padx=0)
+        ctk.CTkButton(action_buttons_frame, text="Daftarkan Kendaraan", corner_radius=12, text_color="#303030", fg_color="#f2f2f2", border_color="#8b8b8b", border_width=2, hover_color="#CBCBCB", command=self.add).pack(side="left", anchor="s")
+        ctk.CTkButton(action_buttons_frame, text="Batalkan", corner_radius=12, text_color="#303030", fg_color="#f2f2f2", border_color="#8b8b8b", border_width=2, hover_color="#CBCBCB", command=lambda: self.cancel()).pack(side="right", padx=(8,0), anchor="s")
+        ctk.CTkButton(action_buttons_frame, text="Update WA", corner_radius=12, text_color="#303030", fg_color="#f2f2f2", border_color="#8b8b8b", border_width=2, hover_color="#CBCBCB", command=lambda: self.send_wa_update()).pack(side="right", padx=8, anchor="s")
+        ctk.CTkButton(action_buttons_frame, text="Ambil", corner_radius=12, text_color="#303030", fg_color="#f2f2f2", border_color="#8b8b8b", border_width=2, hover_color="#CBCBCB", command=lambda: self.pickup()).pack(side="right", padx=8, anchor="s")
+        cols = ("kode", "kendaraan-plat", "layanan", "masuk", "status", "eta", "nama", "hp")
+        self.tree = ttk.Treeview(tree_frame, columns=cols, show="headings", height=10)
+        for col, text, w in (("kode", "Kode", 65), ("kendaraan-plat", "Kendaraan-Plat", 160),
+                             ("layanan", "Layanan", 210), ("masuk", "Masuk", 80), ("status", "Status", 100), ("eta", "ETA", 90), ("nama", "Nama", 65), ("hp", "HP", 120)):
             self.tree.heading(col, text=text)
             self.tree.column(col, width=w)
-        self.tree.pack(side="left", fill="both", expand=True)
-        ttk.Button(mid, text="Batalkan", command=lambda: self.cancel()).pack(side="bottom", padx=8)
-        ttk.Button(mid, text="Ambil", command=lambda: self.pickup()).pack(side="top", padx=8)
-        ttk.Button(mid, text="Update WA", command=lambda: self.send_wa_update()).pack(side="top", padx=8)
+        self.tree.pack(side="top", fill="both", expand=True, padx=8, pady=8)
+        ctk.CTkButton(tree_frame, text="Simpan Rekap CSV", height=30, corner_radius=12, text_color="#303030", fg_color="#f2f2f2", border_color="#17ea8d", border_width=2, hover_color="#b6f0d7", command=self.export_csv).pack(side="bottom", anchor="se", padx=8, pady=8)
+
+        log_frame = ttk.LabelFrame(mid, text="Log", padding=4)
+        log_frame.pack(side="top", fill="both", expand=True, padx=8)
+        self.log_text = tk.Text(log_frame, height=6, state="disabled", font=("Consolas", 9))
+        self.log_text.pack(fill="both", expand=True, padx=8, pady=8)
+        ctk.CTkButton(log_frame, text="Clear Data", height=30, corner_radius=12, text_color="#303030", fg_color="#f2f2f2", border_color="#d9585c", border_width=2, hover_color="#f7c4c6", command=self.clear_data).pack(side="bottom", fill="x", padx=8, pady=8)
+
 
         # bawah: panel per bay (loop)
         bottom = ttk.Frame(root, padding=8)
-        bottom.pack(fill="x")
+        bottom.grid(row=2, column=0, sticky="nsew")
         self.bay_labels = {}
         for bay in manager.bays:
             box = ttk.LabelFrame(bottom, text=bay.name, padding=8)
-            box.pack(side="left", expand=True, fill="x", padx=4)
-            lbl = ttk.Label(box, text="-", font=("Arial", 22, "bold"))
+            box.pack(side="left", expand=True, fill="both", padx=4)
+            var = tk.BooleanVar(value=bay.active)
+            ttk.Checkbutton(box, text="Aktif", variable=var, bootstyle="-round-toggle", command=lambda c=bay, v=var: self.toggle(c, v)).pack(side="top", anchor="ne")
+            lbl = ttk.Label(box, text="-", font=("Arial", 30, "bold"))
             lbl.pack()
             self.bay_labels[bay.id] = lbl
-            ttk.Button(box, text="Panggil",
-                       command=lambda c=bay: self.call(c)).pack(side="left", padx=2)
-            ttk.Button(box, text="Selesai",
-                       command=lambda c=bay: self.finish(c)).pack(side="left", padx=2)
-            var = tk.BooleanVar(value=bay.active)
-            ttk.Checkbutton(box, text="Aktif", variable=var,
-                            command=lambda c=bay, v=var: self.toggle(c, v)).pack(side="left")
-        logbox = ttk.LabelFrame(root, text="Log terakhir", padding=4)
-        logbox.pack(fill="x", padx=8, pady=(0, 8))
-        self.log_text = tk.Text(logbox, height=6, state="disabled", font=("Consolas", 9))
-        self.log_text.pack(fill="x")
+            ctk.CTkButton(box, text="Panggil", height=30, corner_radius=12, text_color="#303030", fg_color="#f2f2f2", border_color="#8b8b8b", border_width=2, hover_color="#CBCBCB", 
+                       command=lambda c=bay: self.call(c)).pack(side="left", padx=2, fill="x", expand=True)
+            ctk.CTkButton(box, text="Selesai", height=30, corner_radius=12, text_color="#303030", fg_color="#f2f2f2", border_color="#8b8b8b", border_width=2, hover_color="#CBCBCB", 
+                       command=lambda c=bay: self.finish(c)).pack(side="left", padx=2, fill="x", expand=True)
 
         self.tick()
 
@@ -331,7 +334,7 @@ class AdminWindow:
                 self.tree.insert(
                     "", "end",
                     values=(c.number, kendaraan_plat, service_label, c.created_at[11:16],
-                            c.status, c.hp, eta, done_at),
+                            c.status, eta, c.nama, c.hp),
                     tags=(c.status,)
                 )
 

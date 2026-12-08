@@ -28,6 +28,7 @@ Proyek Akhir UAS Pemrograman Dasar 2026.
 ```bash
 git clone https://github.com/r-aath/UAS-PD-26-MotoTrack.git
 cd UAS-PD-26-MotoTrack
+pip install -r requirements.txt
 python main.py
 ```
 
