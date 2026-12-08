@@ -52,7 +52,7 @@ class Storage:
     def log(self, action, number, detail=""):
         os.makedirs(os.path.dirname(self.log_path), exist_ok=True)
         with open(self.log_path, "a", encoding="utf-8") as f:
-            f.write(f"{now_str()} | {action} | {number} | {detail}\n")
+            f.write(f"{now_str()[11:]} | {action} | {number} | {detail}\n")
 
     def read_log(self, n=10):
         os.makedirs(os.path.dirname(self.log_path), exist_ok=True)

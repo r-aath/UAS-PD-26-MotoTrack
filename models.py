@@ -1,5 +1,6 @@
 from datetime import datetime
 from urllib.parse import quote
+import re
 
 FMT = "%Y-%m-%d %H:%M:%S"
 TERDAFTAR, DIKERJAKAN, SELESAI, DIAMBIL, DIBATALKAN = (
@@ -16,6 +17,17 @@ WA_TEMPLATES = {
     "Dibatalkan": "Halo {nama}, {kendaraan} ({plat}) telah dibatalkan. "
                   "Jika ada pertanyaan, silakan hubungi kami.",
 }
+
+def normalize_contact(raw):
+        """0812-3456-7890 -> 6281234567890. None kalau format salah."""
+        if raw is None:
+            return None
+        digits = re.sub(r"\D", "", raw)
+        if digits.startswith("0"):
+            digits = "62" + digits[1:]
+        elif digits.startswith("8"):
+            digits = "62" + digits
+        return digits if re.fullmatch(r"628\d{8,11}", digits) else None
 
 def now_str():
     return datetime.now().strftime(FMT)
