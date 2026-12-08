@@ -102,6 +102,7 @@ class RegistrationForm(tk.Toplevel):
         if hp is None:
             messagebox.showwarning("Form", "Format no HP salah. Contoh: 0812-3456-7890", parent=self)
             return
+        d["nama"] = d["nama"].strip().title()
         d["hp"] = hp
         d["plat"] = d["plat"].upper()
         self.result = d

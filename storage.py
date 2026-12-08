@@ -74,7 +74,7 @@ class Storage:
         services_text = "\n".join(service_lines)
         return (
             "================================\n"
-            "        BENGKEL KO RICKY\n"
+            "         BENGKEL RAR\n"        
             "================================\n"
             f"NO ANTREAN : {customer.number}\n"
             f"TANGGAL    : {tanggal}\n"
