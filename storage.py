@@ -127,18 +127,3 @@ class Storage:
             os.remove(self.data_path)
         if os.path.exists(self.log_path):
             os.remove(self.log_path)
-
-if __name__ == "__main__":
-    from types import SimpleNamespace
-
-    with open(DATA_FILE, "r", encoding="utf-8") as file:
-        data = json.load(file)
-    customers = [SimpleNamespace(**c) for c in data.get('customers', [])]
-
-    done = [c for c in customers if c.status == SELESAI]
-    waiting = [c for c in customers if c.status == TERDAFTAR]
-
-    print("\n---- Storage Module ---")
-    print(f"Total Pelanggan: {len(customers)}")
-    print(f"Jumlah Loket: {len(data.get('bays', []))}")
-    print(f"Loket aktif: {[c['name']for c in data.get('bays', [])]}")
