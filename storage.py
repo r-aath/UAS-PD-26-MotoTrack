@@ -1,14 +1,15 @@
 from datetime import datetime
-from models import Customer, now_str, TERDAFTAR, DIKERJAKAN, SELESAI 
 from pathlib import Path
 import textwrap
 import json, os, csv
+from models import Customer, now_str, TERDAFTAR, DIKERJAKAN, SELESAI 
 
 DATA_FILE = "data/state.json"
 LOG_FILE = "data/activity.log"
 EXPORTS_DIR = Path("exports")
 TICKETS_DIR = Path("tickets")
 
+# ---------------------------------------------------------------- STORAGE CRUD
 class Storage:
     def __init__(self, data_path=DATA_FILE, log_path=LOG_FILE, exports=EXPORTS_DIR, tickets=TICKETS_DIR):
         self.data_path = data_path

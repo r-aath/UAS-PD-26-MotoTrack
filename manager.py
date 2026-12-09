@@ -1,7 +1,6 @@
-from models import Customer, Bay, now_str, TERDAFTAR, DIKERJAKAN, SELESAI, DIAMBIL, DIBATALKAN
 from datetime import datetime, timedelta
-from models import FMT
 from math import ceil
+from models import Customer, Bay, now_str, TERDAFTAR, DIKERJAKAN, SELESAI, DIAMBIL, DIBATALKAN, FMT
 
 def fmt_eta(minutes):
     if minutes is None:
@@ -24,6 +23,7 @@ def fmt_wait_eta(seconds):
         return "Segera"
     return fmt_countdown(seconds)
 
+# ---------------------------------------------------------------- QUEUE LOGIC
 class QueueManager:
     def __init__(self, services, n_bays=2):
         self.services = {s.name: s for s in services}

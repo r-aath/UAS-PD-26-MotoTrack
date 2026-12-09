@@ -1,8 +1,5 @@
 from tkinter import ttk, messagebox
 from ttkbootstrap.constants import *
-from storage import Storage
-from manager import QueueManager, fmt_eta, fmt_countdown, fmt_wait_eta
-from models import Service, TERDAFTAR, DIAMBIL, DIBATALKAN, wa_link, normalize_contact
 import tkinter as tk
 import ttkbootstrap as ttk
 import customtkinter as ctk
@@ -11,6 +8,9 @@ import time
 from math import ceil
 from datetime import datetime
 from typing import Any
+from models import Service, TERDAFTAR, DIAMBIL, DIBATALKAN, wa_link, normalize_contact
+from storage import Storage
+from manager import QueueManager, fmt_eta, fmt_countdown, fmt_wait_eta
 
 # ---------------------------------------------------------------- GUI FORM
 class RegistrationForm(tk.Toplevel):
@@ -98,6 +98,8 @@ class RegistrationForm(tk.Toplevel):
         d["plat"] = d["plat"].upper()
         self.result = d
         self.destroy()
+
+# ---------------------------------------------------------------- GUI RECEIPT
 
 class ReceiptDialog(tk.Toplevel):
     def __init__(self, parent, ticket_text, ticket_path, question=None, on_confirm=None):
@@ -356,7 +358,7 @@ class AdminWindow:
         self.refresh()
         self.root.after(60000, self.tick)   # tiap 1 menit
 
-# ---------------------------------------------------------------- GUI PUBLIK
+# ---------------------------------------------------------------- GUI PUBLIC
 class PublicDisplay(tk.Toplevel):
     def __init__(self, root, manager):
         super().__init__(root)
