@@ -1,2 +1,2 @@
 customtkinter==6.0.0
-ttkbootstrap==2.2.7
+pillow==13.0.0

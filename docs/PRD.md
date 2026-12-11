@@ -1,9 +1,9 @@
 # PRD: MotoTrack, Sistem Manajemen Antrean Bengkel
 
-**Versi dokumen:** 2.0
+**Versi dokumen:** 2.1
 **Status aplikasi:** Implementasi inti selesai dan dapat dijalankan
 **Proyek:** UAS Pemrograman Dasar 2026
-**Teknologi:** Python 3.10+, tkinter, JSON, CSV, dan file teks
+**Teknologi:** Python 3.10+, tkinter, CustomTkinter, Pillow, JSON, CSV, dan file teks
 
 ## 1. Ringkasan Produk
 
@@ -112,7 +112,15 @@ Nomor HP dinormalisasi ke format Indonesia untuk WhatsApp:
 
 Format yang tidak menghasilkan pola `628` diikuti 8 sampai 11 digit ditolak.
 
-### 4.5 Estimasi waktu
+### 4.5 Tampilan dan tema
+
+- Jendela admin, form pendaftaran, dan dialog tiket menggunakan tema CustomTkinter bersama dari `assets/theme.py`.
+- Tema memakai mode terang, warna oranye sebagai aksen utama, kartu putih dengan sudut membulat, serta tipografi Segoe UI.
+- Layar publik tetap menggunakan palet gelap berkontras tinggi agar mudah dibaca dari jarak jauh.
+- Bay yang dinonaktifkan ditampilkan sebagai `TUTUP` dengan warna merah khusus.
+- Ikon MotoTrack diterapkan pada jendela utama dan seluruh pop-up.
+
+### 4.6 Estimasi waktu
 
 - ETA tiket yang sedang dikerjakan dihitung dari durasi gabungan layanan dikurangi waktu yang telah berjalan.
 - ETA tiket menunggu dihitung dari beban bay aktif, waktu bay diperkirakan kosong, dan durasi gabungan layanan.
@@ -122,14 +130,14 @@ Format yang tidak menghasilkan pola `628` diikuti 8 sampai 11 digit ditolak.
 
 ## 5. Fitur yang Diimplementasikan
 
-1. Form pendaftaran kendaraan melalui dialog tkinter.
+1. Form pendaftaran kendaraan melalui dialog CustomTkinter.
 2. Pemilihan banyak layanan dalam satu tiket.
 3. Nomor antrean unik per prefix layanan.
 4. Antrean FIFO lintas dua bay.
 5. Perubahan status Terdaftar, Dikerjakan, Selesai, Diambil, dan Dibatalkan.
 6. Pengaktifan dan penonaktifan bay.
 7. Hitung ETA dan countdown dinamis.
-8. Dua tampilan GUI: jendela admin dan layar publik.
+8. Dua tampilan GUI: jendela admin dan layar publik dengan tema terintegrasi.
 9. Pemulihan status pelanggan dan bay setelah aplikasi ditutup.
 10. Penyimpanan atomik `state.json` melalui file sementara dan `os.replace`.
 11. Log aktivitas dengan timestamp.
@@ -140,6 +148,7 @@ Format yang tidak menghasilkan pola `628` diikuti 8 sampai 11 digit ditolak.
 16. Tautan WhatsApp dengan pesan sesuai status pelanggan.
 17. Ekspor rekap CSV harian.
 18. Tombol Clear Data untuk menghapus state dan log.
+19. Ikon aplikasi pada jendela utama dan pop-up.
 
 ## 6. Alur Penggunaan
 
@@ -196,6 +205,7 @@ Format yang tidak menghasilkan pola `628` diikuti 8 sampai 11 digit ditolak.
 ### Modul
 
 - `main.py`: titik masuk, form pendaftaran, dialog struk, jendela admin, dan layar publik.
+- `assets/theme.py`: palet warna, font, komponen tema, pemuatan logo, dan penerapan ikon jendela.
 - `manager.py`: logika antrean, pemanggilan bay, status, durasi gabungan, dan perhitungan ETA.
 - `models.py`: model `Service`, `Customer`, dan `Bay`, template pesan WhatsApp, serta konversi model pelanggan.
 - `storage.py`: penyimpanan JSON, log, tiket TXT, dan rekap CSV.
@@ -218,6 +228,9 @@ mototrack/
 │   └── YYYY-MM-DD/
 │       └── NOMOR.txt
 ├── assets/
+│   ├── theme.py
+│   ├── MotoTrack.png
+│   └── MotoTrack_Icon.ico
 ├── docs/
 │   └── PRD.md
 └── tests/
@@ -267,7 +280,8 @@ Tiket berisi nama bengkel, nomor antrean, tanggal, pelanggan, nomor HP yang difo
 ## 8. Batasan Implementasi Saat Ini
 
 - WhatsApp tidak dikirim otomatis; aplikasi membuka URL `https://wa.me/...` dan admin menekan Kirim pada WhatsApp.
-- Warna dan tata letak mengikuti implementasi tkinter yang ada; folder `assets/` belum menjadi komponen wajib tampilan.
+- Tampilan admin, dialog, dan layar publik menggunakan token visual bersama dari `assets/theme.py`; layar publik mempertahankan palet gelap berkontras tinggi.
+- Ikon tersedia dalam format `.ico` dan logo dalam format `.png`; Pillow diperlukan untuk memuat aset gambar.
 
 ## 9. Pengujian
 

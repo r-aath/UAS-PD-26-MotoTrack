@@ -1,12 +1,15 @@
 # MotoTrack
 
-Sistem manajemen antrian untuk bengkel berbasis Python + tkinter. Sistem dapat membantu pengelolaan antrian, mencatat kendaraan dan jenis layanan, membuat nomor antrian otomatis serta pembagian ke _service bay_ yang tersedia. 
+Sistem manajemen antrian untuk bengkel berbasis Python, tkinter, dan CustomTkinter. Sistem membantu pengelolaan antrian, pencatatan kendaraan dan layanan, nomor antrean otomatis, pembagian ke _service bay_, serta pemantauan status secara real-time.
 
 Proyek Akhir UAS Pemrograman Dasar 2026.
 
 ## Fitur Utama
 
-- Pendaftaran kendaraan lewat form pop-up
+- Pendaftaran kendaraan lewat form pop-up bergaya CustomTkinter
+- Tampilan admin, form, dan dialog konsisten melalui tema bersama
+- Layar publik berkontras tinggi dengan status bay dan antrean real-time
+- Ikon aplikasi MotoTrack pada jendela utama dan pop-up
 - Nomor antrean otomatis per jenis layanan
 - Status tiket: `Terdaftar → Dikerjakan → Selesai → Diambil` (opsional `Batal`)
 - Estimasi waktu selesai
@@ -23,7 +26,7 @@ Proyek Akhir UAS Pemrograman Dasar 2026.
 
 ## Cara Menjalankan
 
-**Kebutuhan:** Python 3.10 atau lebih baru. Tidak ada library tambahan.
+**Kebutuhan:** Python 3.10 atau lebih baru, CustomTkinter, dan Pillow.
 
 ```bash
 git clone https://github.com/r-aath/UAS-PD-26-MotoTrack.git
@@ -51,7 +54,7 @@ python -m unittest discover -v
 
 ```
 mototrack/
-├── main.py         # GUI Utama
+├── main.py         # GUI utama dan jendela pop-up
 ├── manager.py      # QueueManager: antrian, status, ETA
 ├── models.py       # Service, Customer, Bays
 ├── storage.py      # Storage: baca/tulis file
@@ -60,7 +63,10 @@ mototrack/
 │   └── activity.log   # log aktivitas
 ├── exports/           # riwayat layanan harian (.csv)
 ├── tickets/           # tiket per nomor antrian (.txt)
-└── assets/            # elemen statik UI aplikasi
+└── assets/
+    ├── theme.py          # warna, font, tema, dan ikon
+    ├── MotoTrack.png     # logo aplikasi
+    └── MotoTrack_Icon.ico # ikon jendela
 ```
 ## Kelompok
  
