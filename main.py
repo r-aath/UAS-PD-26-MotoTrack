@@ -185,7 +185,6 @@ class AdminWindow:
         root.geometry(f"{width/2}x{height/2}")
         root.title("Admin")
         root.configure(fg_color=BG)              
-        root.after(10, lambda: root.state("zoomed"))
         root.bind("<F11>", lambda e: root.attributes("-fullscreen", not root.attributes("-fullscreen")))           
 
         root.columnconfigure(0, weight=3)       
@@ -637,6 +636,7 @@ def main():
     apply_theme()
     AdminWindow(root, manager, storage)
     PublicDisplay(root, manager)
+    root.after(10, lambda: root.state("zoomed"))
     root.mainloop()
 
 if __name__ == "__main__":
