@@ -1,4 +1,5 @@
 # MotoTrack
+![MotoTrack Banner](assets/banner.png)
 
 Sistem manajemen antrian untuk bengkel berbasis Python, tkinter, dan CustomTkinter. Sistem membantu pengelolaan antrian, pencatatan kendaraan dan layanan, nomor antrean otomatis, pembagian ke _service bay_, serta pemantauan status secara real-time.
 
