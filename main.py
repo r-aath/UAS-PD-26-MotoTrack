@@ -84,8 +84,8 @@ class RegistrationForm(ctk.CTkToplevel):
 
         self.bind("<Escape>", lambda _: self.destroy())
         self.update_idletasks()        
-        x = parent.winfo_rootx() + (parent.winfo_width() - self.winfo_width()) // 2
-        y = parent.winfo_rooty() + (parent.winfo_height() - self.winfo_height()) // 2
+        x = parent.winfo_rootx() + (parent.winfo_width() - self.winfo_width()) // 3
+        y = parent.winfo_rooty() + (parent.winfo_height() - self.winfo_height()) // 3.7
         self.geometry(f"+{x}+{y}")
         self.grab_set()
         set_window_icon(self)
