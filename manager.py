@@ -142,7 +142,6 @@ class QueueManager:
                 available_at = first_waiting_at
             loads.append(available_at)
 
-        # A waiting customer's ETA ends when its assigned bay becomes free.
         for customer in waiting:
             if not loads:
                 break

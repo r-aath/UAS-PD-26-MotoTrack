@@ -2,7 +2,7 @@ from datetime import datetime
 from pathlib import Path
 import textwrap
 import json, os, csv
-from models import Customer, now_str, TERDAFTAR, DIKERJAKAN, SELESAI 
+from models import Customer, now_str, DIKERJAKAN 
 
 DATA_FILE = "data/state.json"
 LOG_FILE = "data/activity.log"
@@ -55,12 +55,12 @@ class Storage:
         with open(self.log_path, "a", encoding="utf-8") as f:
             f.write(f"{now_str()[11:]} | {action} | {number} | {detail}\n")
 
-    def read_log(self, n=10):
+    def read_log(self):
         os.makedirs(os.path.dirname(self.log_path), exist_ok=True)
         if not os.path.exists(self.log_path):
             return []
         with open(self.log_path, encoding="utf-8") as f:
-            return f.readlines()[-n:]
+            return f.readlines()[-30:]
 
     def ticket_content(self, customer, price):
         tanggal = datetime.strptime(customer.created_at, "%Y-%m-%d %H:%M:%S").strftime("%d %b %Y %H:%M")

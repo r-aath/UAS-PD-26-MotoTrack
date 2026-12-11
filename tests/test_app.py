@@ -504,12 +504,13 @@ class TestStorage(MotoTrackTestCase):
             self.storage.log("DONE", first.number, "Bay 1")
 
         lines = self.storage.read_log()
+        time_only = FIXED_TIME.split()[1]
         self.assertEqual(len(lines), 2)
         self.assertEqual(
             lines,
             [
-                f"{FIXED_TIME} | ADD | {first.number} | {first.plat}\n",
-                f"{FIXED_TIME} | DONE | {first.number} | Bay 1\n",
+                f"{time_only} | ADD | {first.number} | {first.plat}\n",
+                f"{time_only} | DONE | {first.number} | Bay 1\n",
             ],
         )
         self.assertNotIn(first.hp, "".join(lines))
@@ -517,11 +518,11 @@ class TestStorage(MotoTrackTestCase):
     def test_read_log_returns_last_lines_and_empty_when_missing(self):
         self.assertEqual(self.storage.read_log(), [])
         with patch("storage.now_str", return_value=FIXED_TIME):
-            for index in range(4):
+            for index in range(35):
                 self.storage.log("EVENT", str(index), "")
         self.assertEqual(
-            [line.split(" | ")[2] for line in self.storage.read_log(2)],
-            ["2", "3"],
+            [line.split(" | ")[2] for line in self.storage.read_log()],
+            [str(index) for index in range(5, 35)],
         )
 
     def test_ticket_export_path_and_text_fields(self):
@@ -551,7 +552,8 @@ class TestStorage(MotoTrackTestCase):
             "             Kendaraan",
         ])
 
-        ticket_path = self.storage.export_ticket(customer, 145000)
+        with patch("storage.now_str", return_value=FIXED_TIME):
+            ticket_path = self.storage.export_ticket(customer, 145000)
         expected = (
             Path(self.temp_dir.name)
             / "tickets"
